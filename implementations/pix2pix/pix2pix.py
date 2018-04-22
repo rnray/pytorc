@@ -41,6 +41,10 @@ parser.add_argument('--generator_type', type=str, default='unet', help="'resnet'
 opt = parser.parse_args()
 print(opt)
 
+# Loss functions
+criterion_GAN = torch.nn.MSELoss()
+criterion_translation = torch.nn.L1Loss()
+
 cuda = True if torch.cuda.is_available() else False
 
 # Calculate output of image discriminator (PatchGAN)
@@ -54,6 +58,8 @@ discriminator = Discriminator()
 if cuda:
     generator = generator.cuda()
     discriminator = discriminator.cuda()
+    criterion_GAN.cuda()
+    criterion_translation.cuda()
 
 if opt.epoch != 0:
     # Load pretrained models
@@ -63,10 +69,6 @@ else:
     # Initialize weights
     generator.apply(weights_init_normal)
     discriminator.apply(weights_init_normal)
-
-# Losses
-criterion_GAN = torch.nn.MSELoss()
-criterion_translation = torch.nn.L1Loss()
 
 # Loss weight of L1 pixel-wise loss between translated image and real image
 lambda_trans = 100
